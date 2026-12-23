@@ -1,0 +1,9 @@
+faster-whisper
+dbus-next
+numpy
+fastapi
+uvicorn[standard]
+piper-tts
+pytest
+httpx
+onnx-asr

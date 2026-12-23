@@ -1,0 +1,17 @@
+[Unit]
+Description=AI phone receptionist (answers calls while the phone is connected)
+After=pipewire.service wireplumber.service
+
+[Service]
+WorkingDirectory=@DIR@
+EnvironmentFile=@DIR@/config/receptionist.env
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=@DIR@/.venv/bin/python -u -m receptionist.daemon
+Restart=on-failure
+RestartSec=10
+KillMode=mixed
+TimeoutStopSec=60
+UMask=0077
+
+[Install]
+WantedBy=default.target

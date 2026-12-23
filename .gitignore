@@ -1,0 +1,12 @@
+backups/
+.env
+.venv/
+node_modules/
+dist/
+*.db*
+models/
+poc/results/
+__pycache__/
+*.wav
+data/
+config/about_hari.txt

@@ -1,0 +1,16 @@
+#!/bin/bash
+# AI receptionist switch: ./ai on | off | status | messages | log | voice N | delay SECONDS
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+U=ai-receptionist.service; D=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
+set_conf() { sed -i "s/^$1=.*/$1=$2/" config/receptionist.env; systemctl --user is-active -q $U && systemctl --user restart $U; echo "$1=$2"; }
+case "$1" in
+  on) mkdir -p "$D"; sed "s|@DIR@|$PWD|g" config/ai-receptionist.service.in > "$D/$U"; systemctl --user daemon-reload
+      systemctl --user enable -q $U && systemctl --user restart $U && echo "ON: calls are answered whenever the phone is connected (also after a restart)";;
+  off) systemctl --user disable -q --now $U; echo "OFF: the AI will not answer calls";;
+  status) echo "service: $(systemctl --user is-active $U), at startup: $(systemctl --user is-enabled $U 2>/dev/null)"; grep -v '^#' config/receptionist.env; journalctl --user -u $U -n 5 --no-pager -o cat;;
+  messages) cat data/messages.md 2>/dev/null || echo "no messages yet";;
+  log) journalctl --user -u $U -f -o cat;;
+  voice) [[ "$2" =~ ^(A|[1-5]|old)$ ]] && set_conf VOICE "$2" || echo "use A, 1-5 or old";;
+  delay) [[ "$2" =~ ^[0-9]{1,2}$ ]] && set_conf ANSWER_AFTER "$2" || echo "use a number of seconds";;
+  *) sed -n 2p "$0";;
+esac
